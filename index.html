@@ -1,0 +1,1458 @@
+﻿import React, { useState, useCallback } from 'react';
+import {
+ Home,
+ Upload,
+ FileText,
+ Bot,
+ Settings,
+ User,
+ Signal,
+ UploadCloud,
+ Target,
+ MessageSquare,
+ Users,
+ Check,
+ ChevronRight,
+ BarChart,
+ X,
+ RefreshCw,
+ Eye,
+ FileDown,
+ Trash2,
+ Lightbulb,
+ ChevronLeft,
+ Menu,
+ Sparkles,
+ Palette,
+ FileImage,
+ Briefcase,
+ Mic,
+ Smile,
+ Book,
+ Layers,
+ TrendingUp,
+ CheckSquare,
+ Square,
+ Globe,
+ ChevronDown,
+ FileClock, // New icon for Recent Reports
+ Download, // New icon for Download button
+ Zap, // New icon for Quick Actions
+} from 'lucide-react';
+
+
+//==============================================================================
+// Component: Shadcn/ui-inspired Button
+//==============================================================================
+const Button = React.forwardRef(
+ ({ variant = 'primary', size = 'default', className = '', children, ...props }, ref) => {
+   const baseStyle = "inline-flex items-center justify-center rounded-lg font-semibold transition-colors duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0A192F] disabled:opacity-50 disabled:pointer-events-none";
+
+
+   const variants = {
+     primary: "bg-[#FACC15] text-[#0A192F] hover:bg-yellow-400 focus:ring-yellow-500",
+     secondary: "bg-[#112240] text-[#E6E6E6] hover:bg-gray-700/50 focus:ring-gray-600",
+     destructive: "bg-red-600 text-white hover:bg-red-700 focus:ring-red-500",
+     ghost: "text-[#A8B2D1] hover:bg-[#112240] hover:text-white",
+     link: "text-[#FACC15] underline-offset-4 hover:underline",
+   };
+
+
+   const sizes = {
+     default: "h-10 px-4 py-2",
+     sm: "h-9 rounded-md px-3",
+     lg: "h-11 rounded-md px-8",
+     icon: "h-10 w-10",
+   };
+
+
+   return (
+     <button
+       className={`${baseStyle} ${variants[variant]} ${sizes[size]} ${className}`}
+       ref={ref}
+       {...props}
+     >
+       {children}
+     </button>
+   );
+ }
+);
+
+
+
+
+//==============================================================================
+// Component: MetaPulseHeader
+//==============================================================================
+const MetaPulseHeader = ({ onToggleMobileNav, onToggleInsights }) => {
+ return (
+   <header className="h-20 bg-[#112240] border-b border-gray-700/50 flex items-center justify-between px-4 md:px-6 flex-shrink-0 z-20">
+     {/* Left: Logo + Mobile Nav Toggle */}
+     <div className="flex items-center gap-4">
+       {/* Mobile Nav Toggle */}
+       <Button
+         variant="ghost"
+         size="icon"
+         className="lg:hidden"
+         onClick={onToggleMobileNav}
+       >
+         <Menu className="w-6 h-6" />
+       </Button>
+      
+       {/* Logo */}
+       <div className="flex items-center gap-2">
+         <Signal className="w-7 h-7 text-[#FACC15]" />
+         <span className="text-xl md:text-2xl font-poppins font-bold">
+           <span className="text-white">Zin Ko</span> <span className="text-[#FACC15]">Digital</span>
+         </span>
+       </div>
+     </div>
+
+
+     {/* Right: Actions */}
+     <div className="flex items-center gap-2 md:gap-3">
+       <Button variant="ghost" size="icon">
+         <Settings className="w-5 h-5" />
+       </Button>
+       <Button variant="ghost" size="icon" className="hidden lg:inline-flex" onClick={onToggleInsights}>
+         <ChevronRight className="w-5 h-5" />
+       </Button>
+       <div className="w-10 h-10 bg-[#0A192F] rounded-full flex items-center justify-center border-2 border-[#FACC15]">
+         <User className="w-5 h-5 text-[#FACC15]" />
+       </div>
+     </div>
+   </header>
+ );
+};
+
+
+
+
+//==============================================================================
+// Component: MetaPulseSidebar
+//==============================================================================
+const NavItem = ({ icon, label, isActive, onClick }) => {
+ const Icon = icon;
+ return (
+   <button
+     onClick={onClick}
+     className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors duration-200
+       ${
+         isActive
+           ? "bg-[#FACC15] text-[#0A192F] shadow-lg shadow-yellow-500/20"
+           : "text-[#A8B2D1] hover:bg-[#112240] hover:text-white"
+       }
+     `}
+   >
+     <Icon className={`w-5 h-5 ${isActive ? 'text-[#0A192F]' : 'text-[#FACC15]'}`} />
+     <span className="text-base font-medium">{label}</span>
+   </button>
+ );
+};
+
+
+const UpgradeCard = () => (
+   <div className="p-4 bg-gradient-to-tr from-yellow-500/10 to-[#112240] border border-yellow-500/30 rounded-lg text-center">
+       <Sparkles className="w-8 h-8 text-[#FACC15] mx-auto mb-2" />
+       <h3 className="text-white font-poppins font-semibold mb-1">Upgrade to Pro</h3>
+       <p className="text-xs text-[#A8B2D1] mb-3">Unlock advanced AI insights and unlimited reports.</p>
+       <Button variant="primary" size="sm" className="w-full">
+           Upgrade Now
+       </Button>
+   </div>
+);
+
+
+const MetaPulseSidebar = ({ activeNav, setActiveNav, isOpen, onClose }) => {
+ const navItems = [
+   { icon: Home, label: "Home" },
+   { icon: Upload, label: "Upload Report" },
+   { icon: FileText, label: "Generate Report" },
+   { icon: Bot, label: "Insights Lab" },
+   { icon: Settings, label: "Settings" },
+ ];
+
+
+ const handleNavClick = (label) => {
+   setActiveNav(label);
+   onClose(); // Close mobile nav on selection
+ };
+  const SidebarContent = () => (
+   <div className="flex flex-col justify-between h-full p-4">
+       <nav className="flex-1 space-y-2">
+         {navItems.map((item) => (
+           <NavItem
+             key={item.label}
+             icon={item.icon}
+             label={item.label}
+             isActive={activeNav === item.label}
+             onClick={() => handleNavClick(item.label)}
+           />
+         ))}
+       </nav>
+      
+       <div>
+           <UpgradeCard />
+           <p className="text-xs text-center text-gray-500 mt-4">
+               Created by <span className="text-white">Zin Ko</span> <span className="text-[#FACC15]">Digital</span>
+           </p>
+       </div>
+   </div>
+ );
+
+
+ return (
+   <>
+     {/* Mobile Nav (Overlay) */}
+     <div
+       className={`fixed inset-0 bg-black/60 z-30 lg:hidden transition-opacity ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+       onClick={onClose}
+     ></div>
+     <aside
+       className={`fixed lg:static top-0 left-0 w-64 h-screen bg-[#0A192F] border-r border-gray-700/50 flex-shrink-0
+         transition-transform duration-300 ease-in-out z-40
+         ${isOpen ? 'translate-x-0' : '-translate-x-full'}
+         lg:translate-x-0 lg:h-auto`}
+       style={{ height: 'calc(100vh - 80px)' }} // Full height minus header
+     >
+         <SidebarContent />
+     </aside>
+   </>
+ );
+};
+
+
+
+
+//==============================================================================
+// Component: Shadcn/ui-inspired Selectable Card
+//==============================================================================
+const SelectableCard = ({ title, description, icon, isSelected, onClick }) => {
+ const Icon = icon;
+ return (
+   <div
+     onClick={onClick}
+     className={`bg-[#112240] p-6 rounded-2xl cursor-pointer transition-all duration-300 ease-in-out border-2 border-transparent relative
+       ${isSelected
+         ? 'ring-2 ring-[#FACC15] shadow-2xl shadow-yellow-500/20 bg-[#0A192F]'
+         : 'hover:bg-[#0A192F] hover:shadow-lg'
+       }
+     `}
+   >
+     <div className="flex justify-between items-start">
+       {/* Main content: layout changes if description is present */}
+       <div className={`flex w-full ${description ? 'flex-row items-center gap-4' : 'flex-col items-center gap-3 text-center'}`}>
+         {Icon && <Icon className="w-8 h-8 text-[#FACC15]" />}
+         <div>
+           <h3 className="text-lg font-poppins font-semibold text-white">{title}</h3>
+           {description && <p className="text-sm text-[#A8B2D1] mt-1">{description}</p>}
+         </div>
+       </div>
+      
+       {/* Checkmark: position changes based on layout */}
+       {isSelected && (
+         <div className={`w-6 h-6 bg-[#FACC15] rounded-full flex items-center justify-center ${description ? 'ml-4' : 'absolute top-4 right-4'}`}>
+           <Check className="w-4 h-4 text-[#0A192F]" />
+         </div>
+       )}
+     </div>
+   </div>
+ );
+};
+
+
+
+
+//==============================================================================
+// Step Components
+//==============================================================================
+
+
+// --- Step 1: Upload ---
+const Step1_Upload = ({ onNext }) => {
+   const [files, setFiles] = useState([]);
+   const [isDragOver, setIsDragOver] = useState(false);
+   const inputRef = React.useRef(null);
+
+
+   const handleFileChange = (e) => {
+       if (e.target.files) {
+           setFiles(prevFiles => [...prevFiles, ...Array.from(e.target.files)]);
+       }
+   };
+
+
+   const handleDrop = (e) => {
+       e.preventDefault();
+       e.stopPropagation();
+       setIsDragOver(false);
+       if (e.dataTransfer.files) {
+           setFiles(prevFiles => [...prevFiles, ...Array.from(e.dataTransfer.files)]);
+       }
+   };
+
+
+   const handleDragOver = (e) => {
+       e.preventDefault();
+       e.stopPropagation();
+       setIsDragOver(true);
+   };
+
+
+   const handleDragLeave = (e) => {
+       e.preventDefault();
+       e.stopPropagation();
+       setIsDragOver(false);
+   };
+
+
+   const removeFile = (fileName) => {
+       setFiles(files.filter(f => f.name !== fileName));
+   };
+
+
+   const acceptedTypes = "image/png, image/jpeg, text/csv, application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+
+   return (
+       <div className="animate-fadeIn">
+           <h2 className="text-2xl md:text-3xl font-poppins font-bold text-white mb-4">Upload Your Report</h2>
+           <p className="text-base md:text-lg text-[#A8B2D1] mb-8">Start by uploading screenshots, CSVs, PDF, Word, or Excel files from your Meta Ads manager.</p>
+
+
+           <div
+               className={`border-4 border-dashed rounded-2xl p-6 md:p-10 text-center cursor-pointer
+                   ${isDragOver ? 'border-[#FACC15] bg-[#112240]' : 'border-gray-700/50 hover:border-gray-600'}
+                   transition-all duration-300`}
+               onClick={() => inputRef.current?.click()}
+               onDrop={handleDrop}
+               onDragOver={handleDragOver}
+               onDragLeave={handleDragLeave}
+           >
+               <input
+                   type="file"
+                   ref={inputRef}
+                   onChange={handleFileChange}
+                   multiple
+                   accept={acceptedTypes}
+                   className="hidden"
+               />
+               <UploadCloud className="w-12 h-12 md:w-16 md:h-16 text-[#FACC15] mx-auto mb-4" />
+               <h3 className="text-lg md:text-xl font-poppins font-semibold text-white mb-2">Drag & drop files here</h3>
+               <p className="text-sm md:text-base text-[#A8B2D1]">or click to browse. Supports PDF, Word, Excel, CSV, PNG, JPG.</p>
+           </div>
+
+
+           {/* File List */}
+           {files.length > 0 && (
+               <div className="mt-8">
+                   <h4 className="font-poppins font-semibold text-white mb-3">Uploaded Files:</h4>
+                   <ul className="space-y-2">
+                       {files.map((file, index) => (
+                           <li
+                               key={index}
+                               className="bg-[#112240] p-3 rounded-lg flex justify-between items-center animate-fadeInUp"
+                           >
+                               <div className="flex items-center gap-3 overflow-hidden">
+                                   <FileText className="w-5 h-5 text-[#FACC15] flex-shrink-0" />
+                                   <span className="text-[#E6E6E6] truncate">{file.name}</span>
+                               </div>
+                               <Button variant="ghost" size="icon" onClick={() => removeFile(file.name)} className="flex-shrink-0">
+                                   <X className="w-4 h-4 text-red-400" />
+                               </Button>
+                           </li>
+                       ))}
+                   </ul>
+               </div>
+           )}
+
+
+           <div className="mt-12 text-right">
+               <Button
+                   variant="primary"
+                   size="lg"
+                   disabled={files.length === 0}
+                   onClick={onNext}
+                   className="inline-flex items-center gap-2"
+               >
+                   Upload & Continue <ChevronRight className="w-5 h-5" />
+               </Button>
+           </div>
+       </div>
+   );
+};
+
+
+
+
+// --- Step 2: Objective ---
+const Step2_Objective = ({ onNext, onBack, settings, updateSetting }) => {
+   const selected = settings.objective;
+   const objectives = [
+       { title: "Awareness", description: "Maximize reach and ad recall.", icon: Target },
+       { title: "Engagement", description: "Get more post reactions, comments, and shares.", icon: Users },
+       { title: "Message", description: "Encourage people to start conversations.", icon: MessageSquare },
+   ];
+
+
+   return (
+       <div className="animate-fadeIn">
+           <h2 className="text-2xl md:text-3xl font-poppins font-bold text-white mb-4">Choose Campaign Objective</h2>
+           <p className="text-base md:text-lg text-[#A8B2D1] mb-8">Select the primary goal of your campaign for tailored insights.</p>
+          
+           <div className="grid md:grid-cols-3 gap-4 md:gap-6">
+               {objectives.map(obj => (
+                   <SelectableCard
+                       key={obj.title}
+                       {...obj}
+                       isSelected={selected === obj.title}
+                       onClick={() => updateSetting('objective', obj.title)}
+                   />
+               ))}
+           </div>
+
+
+           <div className="flex justify-between mt-12">
+               <Button variant="secondary" onClick={onBack} className="inline-flex items-center gap-2">
+                   <ChevronLeft className="w-5 h-5" /> Back
+               </Button>
+               <Button variant="primary" size="lg" disabled={!selected} onClick={onNext} className="inline-flex items-center gap-2">
+                   Next Step <ChevronRight className="w-5 h-5" />
+               </Button>
+           </div>
+       </div>
+   );
+};
+
+
+// --- Step 3: Settings ---
+const Step3_Settings = ({ onNext, onBack, settings, updateSetting }) => {
+   const { language, tone } = settings;
+
+
+   const toneData = {
+     EN: [
+       { key: "professional", title: "Professional", icon: Briefcase, sample: "The campaign achieved a 15% reduction in cost per result, optimizing the ad spend." },
+       { key: "storytelling", title: "Storytelling", icon: Mic, sample: "Our campaign's journey began with a challenge, but by listening to our audience, we turned clicks into meaningful connections." },
+       { key: "friendly", title: "Friendly", icon: Smile, sample: "Great news! Your ads really clicked with your audience, leading to a ton of new messages!" },
+     ],
+     MM: [
+       { key: "professional", title: "ပရော်ဖက်ရှင်နယ်", icon: Briefcase, sample: "ကမ်ပိန်းသည် ကုန်ကျစရိတ်တစ်ရပ်လျှင် ၁၅% လျှော့ချနိုင်ခဲ့ပြီး ကြော်ငြာအသုံးစရိတ်ကို အကောင်းဆုံးဖြစ်အောင် ပြုလုပ်ခဲ့သည်။" },
+       { key:"storytelling", title: "ဇာတ်လမ်းပြောခြင်း", icon: Mic, sample: "ကျွန်ုပ်တို့၏ ကမ်ပိန်း၏ ခရီးစဉ်သည် စိန်ခေါ်မှုတစ်ခုဖြင့် စတင်ခဲ့သော်လည်း ပရိသတ်ကို နားထောင်ခြင်းဖြင့် ကလစ်များကို အဓိပ္ပာယ်ရှိသော ချိတ်ဆက်မှုများအဖြစ်သို့ ပြောင်းလဲခဲ့သည်။" },
+       { key: "friendly", title: "ဖော်ရွေသော (Boss)", icon: Smile, sample: "Boss ครับ၊ သတင်းကောင်းရှိပါတယ်။ ကျွန်တော်တို့ campaign က ပရိသတ်နဲ့ တော်တော်ကိုက်ပြီး results တွေ အများကြီးဝင်လာပါတယ်။" },
+     ]
+   };
+  
+   const currentTones = toneData[language] || toneData['EN'];
+  
+   const selectedToneSample = tone
+     ? currentTones.find(t => t.key === tone)?.sample
+     : "";
+  
+   const selectedToneTitle = tone
+     ? currentTones.find(t => t.key === tone)?.title
+     : "";
+
+
+   return (
+       <div className="animate-fadeIn">
+           <h2 className="text-2xl md:text-3xl font-poppins font-bold text-white mb-4">Report Settings</h2>
+           <p className="text-base md:text-lg text-[#A8B2D1] mb-8">Customize the language and tone of your AI-generated report.</p>
+          
+           <div className="space-y-8">
+               {/* Language Toggle */}
+               <div>
+                   <h3 className="font-poppins font-semibold text-white text-xl mb-4">Language</h3>
+                   <div className="flex items-center gap-2 bg-[#112240] p-2 rounded-lg max-w-xs">
+                       <Button
+                           variant={language === 'MM' ? 'primary' : 'ghost'}
+                           className="w-full"
+                           onClick={() => updateSetting('language', 'MM')}
+                       >
+                           <span className="mr-2">🇲🇲</span> Myanmar
+                       </Button>
+                       <Button
+                           variant={language === 'EN' ? 'primary' : 'ghost'}
+                           className="w-full"
+                           onClick={() => updateSetting('language', 'EN')}
+                       >
+                           <span className="mr-2">🇬🇧</span> English
+                       </Button>
+                   </div>
+               </div>
+
+
+               {/* Tone of Voice */}
+               <div>
+                   <h3 className="font-poppins font-semibold text-white text-xl mb-4">Tone of Voice</h3>
+                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                       {currentTones.map(t => (
+                           <SelectableCard
+                               key={t.key}
+                               title={t.title}
+                               icon={t.icon}
+                               isSelected={tone === t.key}
+                               onClick={() => updateSetting('tone', t.key)}
+                           />
+                       ))}
+                   </div>
+               </div>
+
+
+               {/* Tone Preview */}
+               {tone && (
+                   <div className="bg-[#112240] p-6 rounded-2xl animate-fadeIn">
+                       <h4 className="font-poppins font-semibold text-[#FACC15] mb-2">Tone Preview ({selectedToneTitle})</h4>
+                       <p className="text-[#A8B2D1] italic">
+                           "{selectedToneSample}"
+                       </p>
+                   </div>
+               )}
+           </div>
+
+
+           <div className="flex justify-between mt-12">
+               <Button variant="secondary" onClick={onBack} className="inline-flex items-center gap-2">
+                   <ChevronLeft className="w-5 h-5" /> Back
+               </Button>
+               <Button variant="primary" size="lg" disabled={!tone} onClick={onNext} className="inline-flex items-center gap-2">
+                   Next Step <ChevronRight className="w-5 h-5" />
+               </Button>
+           </div>
+       </div>
+   );
+};
+
+
+
+
+// --- Step 4: Report Type ---
+const Step4_ReportType = ({ onNext, onBack, settings, updateSetting }) => {
+   const selected = settings.reportType;
+   const reportTypes = [
+       { title: "Summary Report", description: "A high-level overview of key metrics and top performers.", icon: Book },
+       { title: "Detailed Analysis", description: "In-depth breakdown of all ads, audiences, and platform data.", icon: Layers },
+       { title: "Executive Comparative", description: "Compares current vs. past performance with strategic insights.", icon: TrendingUp },
+   ];
+
+
+   return (
+       <div className="animate-fadeIn">
+           <h2 className="text-2xl md:text-3xl font-poppins font-bold text-white mb-4">Select Report Type</h2>
+           <p className="text-base md:text-lg text-[#A8B2D1] mb-8">What level of detail do you need?</p>
+          
+           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+               {reportTypes.map(rt => (
+                   <SelectableCard
+                       key={rt.title}
+                       {...rt}
+                       isSelected={selected === rt.title}
+                       onClick={() => updateSetting('reportType', rt.title)}
+                   />
+               ))}
+           </div>
+
+
+           <div className="flex justify-between mt-12">
+               <Button variant="secondary" onClick={onBack} className="inline-flex items-center gap-2">
+                   <ChevronLeft className="w-5 h-5" /> Back
+               </Button>
+               <Button variant="primary" size="lg" disabled={!selected} onClick={onNext} className="inline-flex items-center gap-2">
+                   Next Step <ChevronRight className="w-5 h-5" />
+               </Button>
+           </div>
+       </div>
+   );
+};
+
+
+
+
+// --- Step 5: Recommendations ---
+const Step5_Recommendations = ({ onNext, onBack, settings }) => {
+   const [includeInsights, setIncludeInsights] = useState(true);
+   const { language = 'EN', objective = 'default', tone = 'friendly' } = settings;
+
+
+   // --- BASE INSIGHTS (PROFESSIONAL) ---
+   // Define base insights first to avoid reference error
+   const professionalInsights = {
+     EN_default_professional: [
+       { title: "Audience Fatigue", text: "I noticed that your \"Yangon - 25-34\" audience has a high frequency (5.8). I'd consider adding new creatives or expanding this audience." },
+       { title: "Top Performer", text: "I found that Ad \"Video_03_Reel\" has the lowest Cost Per Result ($0.35). I suggest reallocating budget to this ad to maximize results." },
+       { title: "Underperformer", text: "I also see that Ad \"Image_Static_01\" has a low CTR of 0.5%. I recommend pausing this ad and testing a new visual." },
+     ],
+     MM_default_professional: [
+       { title: "ပရိသတ် ပင်ပန်းနွမ်းနယ်မှု", text: "သင်၏ \"Yangon - 25-34\" ပရိသတ်သည် frequency (5.8) မြင့်မားနေသည်ကို သတိပြုမိသည်။ creative အသစ်များထည့်ခြင်း သို့မဟုတ် ဤပရိသတ်ကို ချဲ့ထွင်ခြင်းတို့ကို စဉ်းစားသင့်သည်။" },
+       { title: "ထိပ်တန်း စွမ်းဆောင်ရှင်", text: "Ad \"Video_03_Reel\" သည် Cost Per Result ($0.35) ဖြင့် အနိမ့်ဆုံးဖြစ်သည်ကို တွေ့ရှိရသည်။ ရလဒ်များ အများဆုံးရရှိရန် ဤကြော်ငြာသို့ budget ပြန်လည်ခွဲဝေပေးရန် အကြံပြုသည်။" },
+     ],
+     EN_Awareness_professional: [
+       { title: "Excellent CPM", text: "I see your CPM is ฿17.07, which is very cost-effective for reaching 1,000 people in the Thai market. This is a great result." },
+       { title: "Top Audience", text: "I found that your Top Audience is Male 25-34 in Bangkok & Samut Prakan. Since your goal is visibility, I suggest continuing to focus on this high-performing demographic." },
+       { title: "Placement Delivery", text: "I also noticed 80% of your budget was delivered on Facebook Feed. This is ideal for your 15s Video, as it's capturing attention in a high-visibility spot." },
+     ],
+     MM_Awareness_professional: [
+       { title: "ထူးချွန်သော CPM", text: "သင်၏ CPM သည် ฿17.07 ဖြစ်ပြီး၊ ထိုင်းဈေးကွက်တွင် လူ ၁,၀၀၀ သို့ရောက်ရှိရန် အလွန်ကုန်ကျစရိတ်သက်သာသည်ကို တွေ့ရသည်။ ဤသည်မှာ ကောင်းမွန်သော ရလဒ်ဖြစ်သည်။" },
+       { title: "ထိပ်တန်း ပရိသတ်", text: "သင်၏ ထိပ်တန်းပရိသတ်သည် Bangkok & Samut Prakan ရှိ Male 25-34 ဖြစ်သည်ကို တွေ့ရှိရသည်။ သင်၏ပန်းတိုင်သည် visibility ဖြစ်သောကြောင့်၊ ဤစွမ်းဆောင်ရည်မြင့် demographic ကို ဆက်လက်အာရုံစိုက်ရန် အကြံပြုသည်။" },
+     ],
+   };
+
+
+   // Build the full insights object referencing the base
+   const insights = {
+     // --- PROFESSIONAL ---
+     ...professionalInsights,
+
+
+     // --- STORYTELLING (Fallback to professional) ---
+     EN_default_storytelling: [ ...professionalInsights.EN_default_professional ],
+     MM_default_storytelling: [ ...professionalInsights.MM_default_professional ],
+     EN_Awareness_storytelling: [ ...professionalInsights.EN_Awareness_professional ],
+     MM_Awareness_storytelling: [ ...professionalInsights.MM_Awareness_professional ],
+
+
+     // --- FRIENDLY (Fallback to professional for EN) ---
+     EN_default_friendly: [ ...professionalInsights.EN_default_professional ],
+     EN_Awareness_friendly: [ ...professionalInsights.EN_Awareness_professional ],
+
+
+     // --- FRIENDLY 'BOSS' TONE FOR MYANMAR ---
+     MM_default_friendly: [
+       { title: "Audience ပင်ပန်းသွားပုံရတယ်", text: "Boss... \"Yangon - 25-34\" audience က frequency (5.8) များနေတယ်။ Creative အသစ်ထည့်တာ ဒါမှမဟုတ် audience ချဲ့တာ လုပ်သင့်တယ်ထင်တယ်။" },
+       { title: "အကောင်းဆုံး Ad", text: "Ad \"Video_03_Reel\" က Cost Per Result ($0.35) နဲ့ အနည်းဆုံးဖြစ်နေတာ တွေ့ရတယ်။ Budget ကို ဒီ ad ဘက် ပိုသုံးလိုက်ရင် result ပိုရနိုင်တယ်။" },
+       { title: "အားနည်းတဲ့ Ad", text: "Ad \"Image_Static_01\" က CTR 0.5% ပဲရှိတာ တွေ့တယ်။ ဒီ ad ကို ခဏပိတ်ပြီး visual အသစ်နဲ့ test ကြည့်ဖို့ recommend ပေးတယ်။" },
+     ],
+     MM_Awareness_friendly: [
+       { title: "CPM ဈေး အရမ်းတန်တယ်", text: "Boss... ကျွန်တော်တို့ CPM က ฿17.07 ပဲ ကျတယ်။ Thai ဈေးကွက်မှာ လူ ၁,၀၀၀ ကိုပြဖို့ ဒီလောက်ဆို အရမ်းတန်နေပြီ။" },
+       { title: "ထိပ်တန်း ပရိသတ်", text: "Top Audience က Male 25-34 (Bangkok & Samut Prakan) ဖြစ်နေတာ တွေ့ရတယ်။ Visibility က ပန်းတိုင်ဆိုတော့ ဒီ audience ကိုပဲ ဆက်ပြီး focus လုပ်သင့်တယ်လို့ recommend ပေးတယ်။" },
+       { title: "Placement Delivery", text: "Budget ရဲ့ 80% က Facebook Feed မှာ သုံးထားတာ တွေ့ရတယ်။ ကျွန်တော်တို့ 15s Video အတွက် ဒါက အကိုက်ဆုံးပဲ၊ လူတွေအများဆုံးမြင်တဲ့နေရာမှာ နေရာယူထားနိုင်တယ်။" },
+     ]
+   };
+  
+   const insightKey = [
+     `${language}_${objective}_${tone}`,
+     `${language}_default_${tone}`,
+     `${language}_${objective}_professional`,
+     `${language}_default_professional`,
+     'EN_default_professional'
+   ].find(k => insights[k]);
+          
+   const currentInsights = insights[insightKey] || insights.EN_default_professional;
+
+
+   return (
+       <div className="animate-fadeIn">
+           <h2 className="text-2xl md:text-3xl font-poppins font-bold text-white mb-4">AI Smart Insights</h2>
+           <p className="text-base md:text-lg text-[#A8B2D1] mb-8">Our AI has generated smart insights based on your data. Would you like to include them?</p>
+          
+           <div className="bg-[#112240] p-6 rounded-2xl">
+               <h3 className="font-poppins font-semibold text-[#FACC15] text-lg mb-4">Generated Insights (Presenter Tone)</h3>
+               <ul className="list-disc list-inside space-y-3 text-[#A8B2D1]">
+                   {currentInsights.map(insight => (
+                     <li key={insight.title}>
+                       <span className="text-white font-medium">{insight.title}:</span> {insight.text}
+                     </li>
+                   ))}
+               </ul>
+           </div>
+
+
+           {/* Toggle Button */}
+           <div
+               className="flex items-center gap-3 mt-6 cursor-pointer"
+               onClick={() => setIncludeInsights(prev => !prev)}
+           >
+               {includeInsights ? (
+                   <CheckSquare className="w-6 h-6 text-[#FACC15]" />
+               ) : (
+                   <Square className="w-6 h-6 text-gray-500" />
+               )}
+               <span className="text-white font-medium">Include these AI insights in the final report</span>
+           </div>
+
+
+
+
+           <div className="flex justify-between mt-12">
+               <Button variant="secondary" onClick={onBack} className="inline-flex items-center gap-2">
+                   <ChevronLeft className="w-5 h-5" /> Back
+               </Button>
+               <Button variant="primary" size="lg" onClick={onNext} className="inline-flex items-center gap-2">
+                   Generate Report <Sparkles className="w-5 h-5" />
+               </Button>
+           </div>
+       </div>
+   );
+};
+
+
+
+
+/*
+================================================================================
+NOTE: Font Imports
+The requested fonts (Poppins, Inter) are loaded via this style tag.
+In a real-world app, this would be in the public/index.html.
+================================================================================
+*/
+const GlobalStyles = () => (
+ <style>{`
+   @import url('https' + '://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Poppins:wght@600;700&display=swap');
+  
+   body {
+     font-family: 'Inter', sans-serif;
+   }
+
+
+   .font-poppins {
+     font-family: 'Poppins', sans-serif;
+   }
+
+
+   .font-inter {
+     font-family: 'Inter', sans-serif;
+   }
+
+
+   /* Custom Scrollbar for a polished look */
+   .custom-scrollbar::-webkit-scrollbar {
+     width: 8px;
+   }
+   .custom-scrollbar::-webkit-scrollbar-track {
+     background: #112240;
+   }
+   .custom-scrollbar::-webkit-scrollbar-thumb {
+     background: #FACC15;
+     border-radius: 4px;
+   }
+   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+     background: #eab308;
+   }
+
+
+   /* Simple CSS Animations */
+   @keyframes fadeIn {
+     from { opacity: 0; }
+     to { opacity: 1; }
+   }
+   .animate-fadeIn {
+     animation: fadeIn 0.5s ease-in-out;
+   }
+
+
+   @keyframes fadeInUp {
+     from { opacity: 0; transform: translateY(10px); }
+     to { opacity: 1; transform: translateY(0); }
+   }
+   .animate-fadeInUp {
+     animation: fadeInUp 0.5s ease-in-out;
+   }
+ `}</style>
+);
+
+
+
+
+//==============================================================================
+// Component: Report Preview Modal
+//==============================================================================
+const ReportPreviewModal = ({ onClose, settings }) => {
+ const { language = 'EN', objective = 'default', tone = 'professional' } = settings;
+
+
+ // Language-specific content
+ // FIX: Define base content first to avoid 'allContent' self-reference error
+ const baseContent = {
+   // --- PROFESSIONAL (DEFAULT) TONE ---
+   EN_default_professional: {
+     reportTitle: "Meta Ads Performance Report",
+     generatedFor: "Generated for: Campaign \"Summer Sale 2025\"",
+     execSummaryTitle: "Executive Summary",
+     execSummary: "As I analyzed the \"Summer Sale 2025\" campaign, I found that it performed exceptionally well, focusing on the <span class=\"text-[#FACC15] font-medium\">Message</span> objective. From what I can see, the campaign yielded a 30% increase in qualified leads compared to the previous period, and I've noted the Cost Per Result (CPR) is 15% below our industry benchmark. It's clear the \"Professional\" tone of voice resonated strongly with our target audience.",
+     kpiTitle: "Key Performance Indicators (KPIs)",
+     kpis: [
+       { title: "Total Reach", value: "1.2M", subValue: "+12%" },
+       { title: "Impressions", value: "3.5M" },
+       { title: "Cost Per Result", value: "$0.45", subValue: "-15% (Good)" },
+       { title: "Link Clicks", value: "88,400", subValue: "+22%" },
+     ],
+     trendTitle: "Performance Trend (CPR vs. Clicks)",
+     insightsTitle: "AI Smart Insights",
+     insight1: "I observed that ad creative \"Video_03_Reel\" has the highest CTR (4.5%), but it seems to have a low conversion rate. I would consider optimizing the landing page for this ad.",
+     insight2: "In my analysis, the audience segment \"Females 25-34, Yangon\" shows the most engagement. I suggest reallocating a portion of the budget to this demographic to capitalize on this.",
+     closeButton: "Close Preview",
+     exportButton: "Export PDF",
+   },
+   MM_default_professional: {
+     reportTitle: "Meta ကြော်ငြာ စွမ်းဆောင်ရည် အစီရင်ခံစာ",
+     generatedFor: "ကမ်ပိန်း \"Summer Sale 2025\" အတွက် ပြုစုထားပါတယ်။",
+     execSummaryTitle: "အမှုဆောင်အကျဉ်းချုပ်",
+     execSummary: "ကျွန်တော် ဆန်းစစ်ကြည့်တဲ့အခါ၊ 'Summer Sale 2025' ကမ်ပိန်းဟာ <span class=\"text-[#FACC15] font-medium\">Message</span> objective ကို အဓိကထားပြီး ထူးထူးခြားခြား ကောင်းမွန်စွာ လုပ်ဆောင်ခဲ့တာကို တွေ့ရတယ်။ ဒီကမ်ပိန်းက အရင်ကာလထက် အရည်အချင်းပြည့်မီတဲ့ leads တွေ ၃၀% ပိုရခဲ့တယ်။ Cost Per Result (CPR) ကလည်း industry benchmark ထက် ၁၅% ပိုနည်းနေတာကို တွေ့ရတယ်။ 'Professional' tone of voice ကလည်း ပစ်မှတ်ပရိသတ်နဲ့ တကယ်ကိုက်ညီခဲ့တယ်လို့ ပြောလို့ရတယ်။",
+     kpiTitle: "အဓိက စွမ်းဆောင်ရည် အညွှန်းကိန်းများ (KPIs)",
+      kpis: [
+       { title: "Total Reach", value: "1.2M", subValue: "+12%" },
+       { title: "Impressions", value: "3.5M" },
+       { title: "Cost Per Result", value: "$0.45", subValue: "-15% (Good)" },
+       { title: "Link Clicks", value: "88,400", subValue: "+22%" },
+     ],
+     trendTitle: "စွမ်းဆောင်ရည် လမ်းကြောင်း (CPR နှင့် Clicks)",
+     insightsTitle: "AI ဉာဏ်ရည်တု အကြံပြုချက်များ",
+     insight1: "ကျွန်တော် သတိပြုမိတာက 'Video_03_Reel' ကြော်ငြာဟာ CTR (၄.၅%) အမြင့်ဆုံးဖြစ်ပေမယ့် conversion rate နည်းနေတယ်။ ဒီကြော်ငြာအတွက် landing page ကို ပိုကောင်းအောင်လုပ်ဖို့ စဉ်းစားသင့်တယ်။",
+     insight2: "ကျွန်တော့်ရဲ့ သုံးသပ်ချက်အရ 'Females 25-34, Yangon' ပရိသတ်က engagement အကောင်းဆုံးပြတယ်။ ဒီအချက်ကို အသုံးချဖို့ ဒီ demographic ကို budget ပိုခွဲဝေပေးဖို့ အကြံပြုတယ်။",
+     closeButton: "Preview ပိတ်မည်",
+     exportButton: "PDF ထုတ်မည်",
+   },
+   EN_Awareness_professional: {
+     reportTitle: "Meta Ads Performance Report",
+     generatedFor: "Generated for: Campaign \"KTM Travel Awareness – Thailand to Myanmar\"",
+     execSummaryTitle: "Executive Summary",
+     execSummary: "As I analyzed the \"KTM Travel Awareness\" campaign, I found that it performed strongly against its <span class=\"text-[#FACC15] font-medium\">Awareness</span> objective. From what I can see, we achieved a massive reach of over 40,000 people with a ฿1,000 budget. I've also noted the CPM was highly efficient at ฿17.07, and the estimated ad recall lift of 1,200 people shows the creative is memorable.",
+     kpiTitle: "Key Performance Indicators (KPIs)",
+     kpis: [
+       { title: "Reach", value: "40,362", subValue: "" },
+       { title: "Impressions", value: "58,572" },
+       { title: "CPM (Cost Per 1,000)", value: "฿17.07", subValue: "Very Low" },
+       { title: "Ad Recall Lift", value: "1,200", subValue: "+3%" },
+     ],
+     trendTitle: "Performance Trend (Reach vs. Frequency)",
+     insightsTitle: "AI Smart Insights",
+     insight1: "I observed that your CPM is ฿17.07, which is very cost-effective for this market. I'd say this is a great result for a ฿1,000 budget.",
+     insight2: "In my analysis, the top audience (Male 25-34 in Bangkok) and placement (Facebook Feed) are performing well. I suggest continuing this targeting for future awareness pushes.",
+     closeButton: "Close Preview",
+     exportButton: "Export PDF",
+   },
+   MM_Awareness_professional: {
+     reportTitle: "Meta ကြော်ငြာ စွမ်းဆောင်ရည် အစီရင်ခံစာ",
+     generatedFor: "ကမ်ပိန်း \"KTM Travel Awareness – Thailand to Myanmar\" အတွက် ပြုစုထားပါတယ်။",
+     execSummaryTitle: "အမှုဆောင်အကျဉ်းချုပ်",
+     execSummary: "ကျွန်တော် \"KTM Travel Awareness\" ကမ်ပိန်းကို ဆန်းစစ်ကြည့်တဲ့အခါ၊ သူ့ရဲ့ <span class=\"text-[#FACC15] font-medium\">Awareness</span> objective နဲ့တိုင်းတာရင် အရမ်းကောင်းတာကို တွေ့ရတယ်။ တွေ့ရသလောက်တော့၊ ฿1,000 budget နဲ့ လူ ၄၀,၀၀၀ ကျော်ကို reach လုပ်နိုင်ခဲ့တယ်။ CPM ကလည်း ฿17.07 နဲ့ အရမ်းကို တန်တယ်။ လူ ၁,၂၀၀ လောက်က ကြော်ငြာကို မှတ်မိနေတယ်ဆိုတာက creative ကောင်းတယ်ဆိုတာကို ပြတယ်။",
+     kpiTitle: "အဓိက စွမ်းဆောင်ရည် အညွှန်းကိန်းများ (KPIs)",
+     kpis: [
+       { title: "Reach", value: "40,362", subValue: "" },
+       { title: "Impressions", value: "58,572" },
+       { title: "CPM (Cost Per 1,000)", value: "฿17.07", subValue: "Very Low" },
+       { title: "Ad Recall Lift", value: "1,200", subValue: "+3%" },
+     ],
+     trendTitle: "စွမ်းဆောင်ရည် လမ်းကြောင်း (Reach vs. Frequency)",
+     insightsTitle: "AI ဉာဏ်ရည်တု အကြံပြုချက်များ",
+     insight1: "ကျွန်တော် သတိပြုမိတာက CPM ฿17.07 ဆိုတာ ဒီဈေးကွက်အတွက် အရမ်းတန်တယ်။ ฿1,000 budget နဲ့ ဒါက အရမ်းကောင်းတဲ့ ရလဒ်လို့ ပြောလို့ရတယ်။",
+     insight2: "ကျွန်တော့်ရဲ့ သုံးသပ်ချက်အရ၊ ထိပ်တန်းပရိသတ် (Male 25-34 in Bangkok) နဲ့ placement (Facebook Feed) က ကောင်းကောင်းအလုပ်လုပ်တယ်။ နောက်ပိုင်း awareness ကမ်ပိန်းတွေအတွက် ဒီ targeting ကို ဆက်သုံးဖို့ အကြံပြုတယ်။",
+     closeButton: "Preview ပိတ်မည်",
+     exportButton: "PDF ထုတ်မည်",
+   },
+ };
+  const allContent = {
+   ...baseContent, // Spread the base content
+
+
+   // --- STORYTELLING TONE (Now safely referencing baseContent) ---
+   EN_default_storytelling: { ...baseContent.EN_default_professional },
+   MM_default_storytelling: { ...baseContent.MM_default_professional },
+   EN_Awareness_storytelling: { ...baseContent.EN_Awareness_professional },
+   MM_Awareness_storytelling: { ...baseContent.MM_Awareness_professional },
+
+
+   // --- FRIENDLY TONE (Now safely referencing baseContent) ---
+   EN_default_friendly: { ...baseContent.EN_default_professional },
+   EN_Awareness_friendly: { ...baseContent.EN_Awareness_professional },
+
+
+   // --- FRIENDLY 'BOSS' TONE FOR MYANMAR ---
+   MM_default_friendly: {
+     ...baseContent.MM_default_professional, // Start with professional MM content
+     reportTitle: "Meta ကြော်ငြာ စွမ်းဆောင်ရည် အစီရင်ခံစာ (Boss)",
+     generatedFor: "ကမ်ပိန်း \"Summer Sale 2025\" အတွက် report တင်ပြခြင်း။",
+     execSummaryTitle: "အကျဉ်းချုပ် တင်ပြချက်",
+     execSummary: "Boss ครับ... \"Summer Sale 2025\" ကမ်ပိန်းကို ကျွန်တော် စစ်ဆေးကြည့်လိုက်တယ်။ <span class=\"text-[#FACC15] font-medium\">Message</span> objective ကို အဓိကထားပြီး ထူးထူးခြားခြား ကောင်းခဲ့တယ်။ ဒီကမ်ပိန်းက အရင်ကာလထက် qualified leads တွေ ၃၀% ပိုရခဲ့တယ်။ Cost Per Result (CPR) ကလည်း industry benchmark ထက် ၁၅% ပိုနည်းနေတာ တွေ့ရတယ်။ 'Professional' tone က ပစ်မှတ်ပရိသတ်နဲ့ တကယ်ကိုက်ညီခဲ့တယ်လို့ ကျွန်တော်မြင်တယ်။",
+     insightsTitle: "AI ဉာဏ်ရည်တု အကြံပြုချက်များ",
+     insight1: "ကျွန်တော် သတိပြုမိတာက 'Video_03_Reel' ကြော်ငြာဟာ CTR (၄.၅%) အမြင့်ဆုံးဖြစ်ပေမယ့် conversion rate နည်းနေတယ်။ ဒီကြော်ငြာအတွက် landing page ကို ပိုကောင်းအောင်လုပ်ဖို့ စဉ်းစားသင့်တယ်ထင်တယ်။",
+     insight2: "ကျွန်တော့်ရဲ့ သုံးသပ်ချက်အရ 'Females 25-34, Yangon' ပရိသတ်က engagement အကောင်းဆုံးပြတယ်။ ဒီအချက်ကို အသုံးချဖို့ ဒီ demographic ကို budget ပိုခွဲဝေပေးဖို့ recommend ပေးတယ်။",
+   },
+   MM_Awareness_friendly: {
+     ...baseContent.MM_Awareness_professional, // Start with professional MM Awareness
+     reportTitle: "Meta ကြော်ငြာ စွမ်းဆောင်ရည် အစီရင်ခံစာ (Boss)",
+     generatedFor: "ကမ်ပိန်း \"KTM Travel Awareness – Thailand to Myanmar\" အတွက် report တင်ပြခြင်း။",
+     execSummaryTitle: "အကျဉ်းချုပ် တင်ပြချက်",
+     execSummary: "Boss ครับ... \"KTM Travel Awareness\" ကမ်ပိန်းကို ကျွန်တော် စစ်ဆေးကြည့်လိုက်တယ်။ သူ့ရဲ့ <span class=\"text-[#FACC15] font-medium\">Awareness</span> objective နဲ့ဆိုရင် outperform ဖြစ်တယ်လို့ ပြောရမှာပါ။ ฿1,000 budget နဲ့ လူ ၄၀,၀၀၀ ကျော်ကို reach လုပ်နိုင်ခဲ့တယ်။ CPM ကလည်း ฿17.07 ဆိုတော့ ဈေးအရမ်းတန်တယ်။ လူ ၁,၂၀၀ လောက်က ကြော်ငြာကို မှတ်မိနေတယ်ဆိုတာက creative ကောင်းတယ်ဆိုတာကို ပြတယ်။ ကျွန်တော်တို့ ဆက်လုပ်သင့်တယ် ထင်ပါတယ်။",
+     insightsTitle: "AI ဉာဏ်ရည်တု အကြံပြုချက်များ",
+     insight1: "ကျွန်တော် သတိပြုမိတာက CPM ฿17.07 ဆိုတာ ဒီဈေးကွက်အတွက် အရမ်းတန်တယ်။ ฿1,000 budget နဲ့ ဒါက အရမ်းကောင်းတဲ့ ရလဒ်လို့ ကျွန်တော်မြင်တယ်။",
+     insight2: "သုံးသပ်ချက်အရ၊ ထိပ်တန်းပရိသတ် (Male 25-34 in Bangkok) နဲ့ placement (Facebook Feed) က ကောင်းကောင်းအလုပ်လုပ်တယ်။ နောက်ပိုင်း awareness ကမ်ပိန်းတွေအတွက် ဒီ targeting ကို ဆက်သုံးဖို့ ကျွန်တော် recommend ပေးတယ်။",
+   }
+ };
+
+
+ const contentKey = [
+   `${language}_${objective}_${tone}`,
+   `${language}_default_${tone}`,
+   `${language}_${objective}_professional`, // Fallback to professional tone for that objective
+   `${language}_default_professional`, // Fallback to default professional
+   'EN_default_professional' // Absolute fallback
+ ].find(k => allContent[k]);
+
+
+ const t = allContent[contentKey] || allContent['EN_default_professional']; // Final fallback
+
+
+ return (
+   <>
+     {/* Overlay */}
+     <div
+       className="fixed inset-0 bg-black/70 z-40 animate-fadeIn"
+       onClick={onClose}
+     ></div>
+
+
+     {/* Modal Content */}
+     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+       <div className="bg-[#0A192F] w-full max-w-4xl h-[90vh] rounded-2xl border border-[#112240] shadow-2xl shadow-yellow-500/10 flex flex-col animate-fadeInUp">
+         {/* Header */}
+         <div className="flex items-center justify-between p-4 border-b border-[#112240] flex-shrink-0">
+           <h2 className="text-xl font-poppins font-semibold text-white">Report Preview</h2>
+           <Button variant="ghost" size="icon" onClick={onClose}>
+             <X className="w-5 h-5" />
+           </Button>
+         </div>
+
+
+         {/* Body (Scrollable) */}
+         <div className="flex-1 p-4 md:p-8 overflow-y-auto custom-scrollbar">
+           <h1 className="font-poppins text-2xl md:text-3xl font-bold text-[#FACC15] mb-4">{t.reportTitle}</h1>
+           <p className="text-[#A8B2D1] mb-6">{t.generatedFor}</p>
+          
+           {/* Mock Section 1 */}
+           <h2 className="font-poppins text-xl md:text-2xl font-semibold text-white mb-3">{t.execSummaryTitle}</h2>
+           <p
+             className="text-[#E6E6E6] mb-4 leading-relaxed"
+             dangerouslySetInnerHTML={{ __html: t.execSummary }}
+           />
+
+
+           {/* Mock Section 2 */}
+           <h2 className="font-poppins text-xl md:text-2xl font-semibold text-white mb-3 mt-6">{t.kpiTitle}</h2>
+           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+             {t.kpis.map(kpi => (
+                 <InsightItem
+                   key={kpi.title}
+                   title={kpi.title}
+                   value={kpi.value}
+                   subValue={kpi.subValue}
+                 />
+             ))}
+           </div>
+
+
+           {/* Mock Chart */}
+           <h2 className="font-poppins text-xl md:text-2xl font-semibold text-white mb-3 mt-6">{t.trendTitle}</h2>
+           <div className="bg-[#112240] p-6 rounded-lg mb-6">
+             <svg viewBox="0 0 100 50" className="w-full h-48">
+                 <title>Mock performance trend chart</title>
+                 {/* Grid lines */}
+                 <line x1="0" y1="10" x2="100" y2="10" stroke="#374151" strokeWidth="0.5" />
+                 <line x1="0" y1="20" x2="100" y2="20" stroke="#374151" strokeWidth="0.5" />
+                 <line x1="0" y1="30" x2="100" y2="30" stroke="#374151" strokeWidth="0.5" />
+                 <line x1="0" y1="40" x2="100" y2="40" stroke="#374151" strokeWidth="0.5" />
+                
+                 {/* Clicks (Yellow) */}
+                 <polyline fill="none" stroke="#FACC15" strokeWidth="2" points="0,45 10,40 20,38 30,30 40,32 50,25 60,28 70,20 80,22 90,18 100,20" />
+                 {/* CPR (Blue) */}
+                 <polyline fill="none" stroke="#A8B2D1" strokeWidth="2" points="0,15 10,18 20,20 30,25 40,22 50,30 60,28 70,35 80,32 90,38 100,35" />
+             </svg>
+             <div className="flex justify-center gap-4 mt-2">
+               <span className="text-xs text-[#FACC15] flex items-center gap-1"><span className="w-3 h-3 bg-[#FACC15] rounded-full"></span> {objective === 'Awareness' ? 'Reach' : 'Clicks'}</span>
+               <span className="text-xs text-[#A8B2D1] flex items-center gap-1"><span className="w-3 h-3 bg-[#A8B2D1] rounded-full"></span> {objective === 'Awareness' ? 'Frequency' : 'Cost Per Result'}</span>
+             </div>
+           </div>
+          
+           {/* Mock Section 3: AI Insights */}
+           <h2 className="font-poppins text-xl md:text-2xl font-semibold text-white mb-3 mt-6">{t.insightsTitle}</h2>
+           <ul className="list-disc list-inside space-y-2 text-[#A8B2D1] ml-2">
+             <li>{t.insight1}</li>
+             <li>{t.insight2}</li>
+           </ul>
+         </div>
+
+
+         {/* Footer */}
+         <div className="flex flex-col sm:flex-row items-center justify-end gap-4 p-4 border-t border-[#112240] flex-shrink-0">
+           <Button variant="secondary" onClick={onClose} className="w-full sm:w-auto">
+             {t.closeButton}
+           </Button>
+           <Button variant="primary" className="inline-flex items-center gap-2 w-full sm:w-auto">
+             <FileDown className="w-4 h-4" /> {t.exportButton}
+           </Button>
+         </div>
+       </div>
+     </div>
+   </>
+ );
+};
+
+
+
+
+// --- Step 6: Export ---
+const Step6_Export = ({ onStartOver, onBack, onPreview }) => (
+ <div className="animate-fadeIn text-center">
+   <div className="w-24 h-24 bg-[#112240] rounded-full flex items-center justify-center mx-auto shadow-lg">
+       <Check className="w-12 h-12 text-green-500" />
+   </div>
+   <h1 className="text-2xl md:text-3xl font-poppins font-bold text-white mt-6 mb-4">Your Report is Ready!</h1>
+   <p className="text-base md:text-lg text-[#A8B2D1] max-w-lg mx-auto mb-8">
+     Your detailed report, complete with visuals, charts, and smart insights, has been successfully generated.
+   </p>
+   <div className="flex flex-wrap justify-center gap-3">
+     <Button variant="secondary" onClick={onBack} className="inline-flex items-center gap-2">
+       <ChevronLeft className="w-4 h-4" /> Back to Settings
+     </Button>
+     <Button variant="secondary" onClick={onStartOver} className="inline-flex items-center gap-2">
+       <RefreshCw className="w-4 h-4" /> Re-run AI
+     </Button>
+     <Button variant="secondary" onClick={onPreview} className="inline-flex items-center gap-2">
+       <Eye className="w-4 h-4" /> Preview
+     </Button>
+     <Button variant="primary" className="inline-flex items-center gap-2">
+       <FileDown className="w-4 h-4" /> Export PDF
+     </Button>
+     <Button variant="secondary" className="inline-flex items-center gap-2">
+       <FileImage className="w-4 h-4" /> Export JPEG
+     </Button>
+     <Button variant="destructive" onClick={onStartOver} className="inline-flex items-center gap-2">
+       <Trash2 className="w-4 h-4" /> Clear
+     </Button>
+   </div>
+ </div>
+);
+
+
+// --- Main Component ---
+const MetaPulseMain = ({ currentStep, setCurrentStep, reportSettings, updateSetting }) => {
+ const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const totalSteps = 6;
+ const progress = (currentStep / totalSteps) * 100;
+
+
+ const renderStep = () => {
+   switch (currentStep) {
+     case 1:
+       return <Step1_Upload onNext={() => setCurrentStep(2)} />;
+     case 2:
+       return <Step2_Objective
+                 onNext={() => setCurrentStep(3)}
+                 onBack={() => setCurrentStep(1)}
+                 settings={reportSettings}
+                 updateSetting={updateSetting}
+               />;
+     case 3:
+       return <Step3_Settings
+                 onNext={() => setCurrentStep(4)}
+                 onBack={() => setCurrentStep(2)}
+                 settings={reportSettings}
+                 updateSetting={updateSetting}
+               />;
+     case 4:
+       return <Step4_ReportType
+                 onNext={() => setCurrentStep(5)}
+                 onBack={() => setCurrentStep(3)}
+                 settings={reportSettings}
+                 updateSetting={updateSetting}
+               />;
+     case 5:
+       return <Step5_Recommendations
+                 onNext={() => setCurrentStep(6)}
+                 onBack={() => setCurrentStep(4)}
+                 settings={reportSettings}
+                 updateSetting={updateSetting}
+               />;
+     case 6:
+       return <Step6_Export
+                 onStartOver={() => {
+                   setCurrentStep(1);
+                   // Reset settings
+                   updateSetting('language', 'EN');
+                   updateSetting('tone', '');
+                   updateSetting('objective', '');
+                   updateSetting('reportType', '');
+                 }}
+                 onBack={() => setCurrentStep(5)}
+                 onPreview={() => setIsPreviewOpen(true)}
+               />;
+     default:
+       if (currentStep === 0) return null;
+       return <Step1_Upload onNext={() => setCurrentStep(2)} />;
+   }
+ };
+
+
+ if (currentStep === 0) {
+   return null;
+ }
+
+
+ return (
+   <div className="max-w-5xl mx-auto w-full relative">
+     {/* Progress Bar */}
+     {currentStep > 0 && currentStep < 6 && (
+       <div className="w-full bg-[#112240] rounded-full h-2.5 mb-6 md:mb-8">
+         <div
+           className="bg-gradient-to-r from-yellow-400 to-[#FACC15] h-2.5 rounded-full transition-all duration-500 ease-out"
+           style={{ width: `${progress}%` }}
+         ></div>
+       </div>
+     )}
+
+
+     {/* Step Content */}
+     <div className="bg-[#0A192F] p-0">
+       {renderStep()}
+     </div>
+
+
+     {/* Render Modal */}
+     {isPreviewOpen && currentStep === 6 && (
+       <ReportPreviewModal
+         settings={reportSettings} // Pass the full settings object
+         onClose={() => setIsPreviewOpen(false)}
+       />
+     )}
+   </div>
+ );
+};
+
+
+
+
+//==============================================================================
+// Component: Insights Widget (Right Sidebar)
+//==============================================================================
+const InsightItem = ({ title, value, subValue }) => (
+   <div className="bg-[#0A192F] p-4 rounded-lg border border-[#112240]">
+       <p className="text-xs text-[#A8B2D1] uppercase tracking-wider">{title}</p>
+       <p className="text-xl font-poppins font-semibold text-white">{value}</p>
+       {subValue && <p className={`text-sm ${subValue.startsWith('-') ? 'text-red-400' : 'text-green-400'}`}>{subValue}</p>}
+   </div>
+);
+
+
+const MetaPulseInsightsWidget = ({ isOpen, onClose, settings }) => {
+  const insightsData = {
+   default: {
+     adPreview: "https://placehold.co/300x200/0A192F/FACC15?text=Ad+Preview",
+     adTitle: "Video_03_Reel",
+     adSubtitle: "CTR: 4.5%",
+     adSubtitleColor: "text-green-400",
+     audience: { title: "Best Audience Segment", value: "Females 25-34", subValue: "+18% Engagement" },
+     location: { title: "Top Location", value: "Yangon", subValue: "72% of Conversions" },
+     kpi: { title: "Cost Per Result", value: "$0.45", subValue: "-15% (Good)" },
+     tip: "Your \"Awareness\" campaigns have a high frequency. Consider expanding your audience to prevent ad fatigue."
+   },
+   Awareness: {
+     adPreview: "https://placehold.co/300x200/0A192F/FACC15?text=Video+(15s)",
+     adTitle: "Video (15s)",
+     adSubtitle: "Impressions: 58,572",
+     adSubtitleColor: "text-[#A8B2D1]",
+     audience: { title: "Best Audience Segment", value: "Male 25-34", subValue: "+40% Reach" },
+     location: { title: "Top Location", value: "Bangkok & Samut Prakan", subValue: "80% Delivery" },
+     kpi: { title: "CPM", value: "฿17.07", subValue: "-20% (Good)" },
+     tip: "Your CPM is very low. This is excellent for an Awareness campaign. Consider increasing the budget to maximize reach."
+   }
+ };
+  const currentData = insightsData[settings.objective] || insightsData.default;
+  return (
+   <aside
+     className={`fixed lg:static top-20 right-0 w-80 bg-[#112240] border-l border-gray-700/50 flex-shrink-0 transition-all duration-300 ease-in-out custom-scrollbar overflow-y-auto z-20
+       ${isOpen ? 'translate-x-0' : 'translate-x-full'}
+       lg:translate-x-0
+       ${isOpen ? 'w-80 p-6' : 'lg:w-0 lg:p-0'}
+     `}
+       style={{ height: 'calc(100vh - 80px)' }}
+   >
+     <div className={`transition-opacity duration-200 ${isOpen ? 'opacity-100' : 'lg:opacity-0'}`}>
+       <div className="flex justify-between items-center mb-6">
+         <h2 className="text-xl font-poppins font-semibold text-white">Quick Insights</h2>
+         <Button variant="ghost" size="icon" onClick={onClose} className="lg:hidden">
+           <X className="w-5 h-5" />
+         </Button>
+       </div>
+
+
+       <div className="space-y-6">
+           {/* Top Performing Ad */}
+           <div>
+               <h3 className="text-sm font-semibold text-[#FACC15] mb-2">Top Performing Ad</h3>
+               <div className="bg-[#0A192F] rounded-lg p-3">
+                   <div
+                       className="h-32 bg-gray-700 rounded-md mb-3"
+                       style={{
+                           backgroundImage: `url(${currentData.adPreview})`,
+                           backgroundSize: 'cover',
+                           backgroundPosition: 'center'
+                       }}
+                   ></div>
+                   <p className="text-white font-semibold">{currentData.adTitle}</p>
+                   <p className={`text-sm ${currentData.adSubtitleColor} font-medium`}>{currentData.adSubtitle}</p>
+               </div>
+           </div>
+
+
+           {/* Audience */}
+           <InsightItem {...currentData.audience} />
+           <InsightItem {...currentData.location} />
+           <InsightItem {...currentData.kpi} />
+
+
+           {/* Mini Chart (Placeholder) */}
+           <div>
+                <h3 className="text-sm font-semibold text-[#FACC15] mb-2">Performance Trend (7d)</h3>
+                <div className="bg-[#0A192F] p-4 rounded-lg">
+                   <svg viewBox="0 0 100 30" className="w-full">
+                       <title>Mock CPR trend chart</title>
+                       <polyline fill="none" stroke="#FACC15" strokeWidth="2" points="0,25 10,20 20,22 30,15 40,18 50,12 60,14 70,8 80,10 90,5 100,10" />
+                   </svg>
+                   <p className="text-xs text-[#A8B2D1] text-center mt-1">
+                     {settings.objective === 'Awareness' ? 'Reach increasing' : 'Cost Per Result (CPR) decreasing'}
+                   </p>
+                </div>
+           </div>
+
+
+           {/* AI Tip */}
+           <div className="bg-gradient-to-tr from-yellow-500/10 to-[#112240] p-4 rounded-lg border border-yellow-500/30">
+               <div className="flex items-center gap-2 mb-2">
+                   <Lightbulb className="w-5 h-5 text-[#FACC1EFE]" />
+                   <h3 className="font-poppins font-semibold text-[#FACC15]">AI Quick Tip</h3>
+               </div>
+               <p className="text-sm text-[#A8B2D1]">
+                   {currentData.tip}
+               </p>
+           </div>
+       </div>
+     </div>
+   </aside>
+ );
+};
+
+
+
+
+//==============================================================================
+// Component: Home Page Dashboard
+//==============================================================================
+const HomePage = ({ setActiveNav, setCurrentStep }) => {
+  const quickActions = [
+   { title: "Generate New Report", icon: Sparkles, onClick: () => {
+       setActiveNav('Generate Report');
+       setCurrentStep(1);
+     }
+   },
+   { title: "Go to Insights Lab", icon: Bot, onClick: () => setActiveNav('Insights Lab') },
+ ];
+
+
+ const recentReports = [
+   { title: "KTM Travel Awareness", date: "Nov 12, 2025", objective: "Awareness" },
+   { title: "Summer Sale 2025", date: "Nov 10, 2025", objective: "Message" },
+   { title: "Brand Engagement Q4", date: "Nov 5, 2025", objective: "Engagement" },
+ ];
+
+
+ const kpiData = [
+   { title: "Total Spend (Last 30d)", value: "฿45,200", subValue: "+5.2%" },
+   { title: "Overall Reach (Last 30d)", value: "3.1M", subValue: "+12.1%" },
+   { title: "Avg. CPM (Last 30d)", value: "฿22.50", subValue: "-8.0% (Good)" },
+ ];
+
+
+ return (
+   <div className="animate-fadeIn max-w-5xl mx-auto">
+     <h1 className="text-3xl md:text-4xl font-poppins font-bold text-white mb-6">
+       Welcome Back, Zin Ko
+     </h1>
+    
+     {/* Quick Actions */}
+     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-8">
+       {quickActions.map(action => {
+         const Icon = action.icon;
+         return (
+           <button
+             key={action.title}
+             onClick={action.onClick}
+             className="bg-[#112240] p-6 rounded-2xl flex items-center gap-4 text-left transition-all duration-300 hover:bg-[#0A192F] hover:ring-2 hover:ring-[#FACC15]"
+           >
+             <div className="p-3 bg-gradient-to-tr from-yellow-500/10 to-[#112240] rounded-lg border border-yellow-500/30">
+               <Icon className="w-8 h-8 text-[#FACC15]" />
+             </div>
+             <div>
+               <h2 className="text-lg md:text-xl font-poppins font-semibold text-white">{action.title}</h2>
+               <p className="text-sm md:text-base text-[#A8B2D1]">Click here to start</p>
+             </div>
+             <ChevronRight className="w-6 h-6 text-[#A8B2D1] ml-auto" />
+           </button>
+         )
+       })}
+     </div>
+
+
+     {/* Overall Performance */}
+     <h2 className="text-2xl font-poppins font-semibold text-white mb-4">Overall Performance (30 Days)</h2>
+     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-8">
+       {kpiData.map(kpi => (
+         <InsightItem key={kpi.title} title={kpi.title} value={kpi.value} subValue={kpi.subValue} />
+       ))}
+     </div>
+
+
+     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+       {/* Recent Reports List */}
+       <div className="lg:col-span-2">
+         <h2 className="text-2xl font-poppins font-semibold text-white mb-4">Recent Reports</h2>
+         <div className="space-y-4">
+           {recentReports.map(report => (
+             <div key={report.title} className="bg-[#112240] p-4 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+               <div className="flex items-center gap-3">
+                 <div className="p-2 bg-[#0A192F] rounded-lg">
+                   <FileClock className="w-5 h-5 text-[#FACC15]" />
+                 </div>
+                 <div>
+                   <h3 className="text-white font-medium">{report.title}</h3>
+                   <p className="text-sm text-[#A8B2D1]">{report.date} • {report.objective} Report</p>
+                 </div>
+               </div>
+               <div className="flex gap-2 self-end md:self-center">
+                 <Button variant="secondary" size="sm" className="inline-flex items-center gap-1.5">
+                   <Eye className="w-4 h-4" /> Preview
+                 </Button>
+                 <Button variant="ghost" size="sm" className="inline-flex items-center gap-1.5">
+                   <Download className="w-4 h-4" /> Download
+                 </Button>
+               </div>
+             </div>
+           ))}
+         </div>
+       </div>
+      
+       {/* AI Tip of the Day */}
+       <div className="lg:col-span-1">
+         <h2 className="text-2xl font-poppins font-semibold text-white mb-4">AI Tip of the Day</h2>
+         <div className="bg-gradient-to-tr from-yellow-500/10 to-[#112240] p-6 rounded-2xl border border-yellow-500/30 h-full">
+             <div className="flex items-center gap-2 mb-3">
+                 <Lightbulb className="w-6 h-6 text-[#FACC1EFE]" />
+                 <h3 className="font-poppins font-semibold text-[#FACC15] text-lg">Check Ad Frequency</h3>
+             </div>
+             <p className="text-sm text-[#A8B2D1] leading-relaxed">
+                 Don't forget to check your ad frequency, especially in smaller audiences. A frequency above 3.0-4.0 might lead to ad fatigue and lower performance. Consider adding new creatives!
+             </p>
+         </div>
+       </div>
+     </div>
+
+
+   </div>
+ );
+};
+
+
+
+
+//==============================================================================
+// Component: App (Main)
+//==============================================================================
+export default function App() {
+ const [activeNav, setActiveNav] = useState('Home');
+ const [currentStep, setCurrentStep] = useState(0);
+ const [isInsightsOpen, setIsInsightsOpen] = useState(false); // Default closed on desktop
+ const [isMobileNavOpen, setIsMobileNavOpen] =useState(false);
+
+
+ // State for all report settings, lifted to App component
+ const [reportSettings, setReportSettings] = useState({
+   language: 'EN',
+   tone: '',
+   objective: '',
+   reportType: '',
+   includeInsights: true
+ });
+
+
+ // Function to update settings, passed down
+ const updateSetting = (key, value) => {
+   setReportSettings(prev => ({ ...prev, [key]: value }));
+ };
+
+
+ // On large screens, open insights panel by default if objective is set
+ React.useEffect(() => {
+   if (window.innerWidth >= 1024 && reportSettings.objective) {
+     setIsInsightsOpen(true);
+   }
+ }, [reportSettings.objective]);
+
+
+ // Sync nav with step
+ React.useEffect(() => {
+   if (activeNav !== 'Generate Report') {
+     setCurrentStep(0); // Hide steps if not on generate page
+   } else if (activeNav === 'Generate Report' && currentStep === 0) {
+     setCurrentStep(1); // Show step 1 if navigating back
+   }
+ }, [activeNav, currentStep]);
+
+
+ return (
+   <div className="flex flex-col h-screen bg-[#0A192F] text-[#E6E6E6] font-inter">
+     <GlobalStyles />
+    
+     <MetaPulseHeader
+       onToggleMobileNav={() => setIsMobileNavOpen(p => !p)}
+       onToggleInsights={() => setIsInsightsOpen(p => !p)}
+     />
+
+
+     <div className="flex flex-1 overflow-hidden">
+       <MetaPulseSidebar
+         activeNav={activeNav}
+         setActiveNav={setActiveNav}
+         isOpen={isMobileNavOpen}
+         onClose={() => setIsMobileNavOpen(false)}
+       />
+
+
+       <main className="flex-1 p-4 md:p-8 overflow-y-auto custom-scrollbar" style={{ height: 'calc(100vh - 80px)' }}>
+         {/* Main content conditional rendering */}
+         {activeNav === 'Generate Report' && (
+           <MetaPulseMain
+             currentStep={currentStep}
+             setCurrentStep={setCurrentStep}
+             reportSettings={reportSettings}
+             updateSetting={updateSetting}
+           />
+         )}
+        
+         {activeNav === 'Home' && (
+           <HomePage
+             setActiveNav={setActiveNav}
+             setCurrentStep={setCurrentStep}
+           />
+         )}
+        
+         {activeNav !== 'Generate Report' && activeNav !== 'Home' && (
+           <div className="animate-fadeIn max-w-5xl mx-auto">
+             <h1 className="text-3xl md:text-4xl font-poppins font-bold text-white mb-6">
+               {activeNav}
+             </h1>
+             <div className="bg-[#112240] p-6 md:p-10 rounded-2xl">
+                <p className="text-base md:text-lg text-[#A8B2D1]">Content for the "{activeNav}" page goes here. This dashboard prototype focuses on the "Generate Report" workflow.</p>
+             </div>
+           </div>
+         )}
+       </main>
+
+
+       <MetaPulseInsightsWidget
+           isOpen={isInsightsOpen}
+           onClose={() => setIsInsightsOpen(false)}
+           settings={reportSettings}
+       />
+     </div>
+   </div>
+ );
+}
